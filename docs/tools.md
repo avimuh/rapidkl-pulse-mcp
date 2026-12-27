@@ -221,7 +221,8 @@ Lists every rail station by line, with IDs and coordinates. It takes no paramete
 ```text
 Sunway Line (BRT)
   BRT1 SUNWAY-SETIA JAYA (3.082800, 101.612300)
-  BRT2 MENTARI (3.076100, 101.610100)…
+  BRT2 MENTARI (3.076100, 101.610100)
+  …
 ```
 
 The full list has 10 lines and close to 200 entries. An interchange appears once per line, each time with a different ID.
