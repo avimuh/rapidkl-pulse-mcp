@@ -1,4 +1,4 @@
-# RapidKL Pulse MCP Server [![MIT licensed](https://img.shields.io/github/license/avimuh/MyRapidPulse_MCP)](LICENSE)
+# RapidKL Pulse MCP Server [![MIT licensed](https://img.shields.io/github/license/avimuh/rapidkl-pulse-mcp)](LICENSE)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI assistants live Rapid KL transit data: bus positions, arrival estimates, rail fares, journey plans and service announcements.
 
@@ -32,16 +32,9 @@ It covers Rapid KL buses and Klang Valley rail. It needs no account or API key, 
 
 ## Installation
 
-You need [Node.js](https://nodejs.org) 18 or later and an internet connection. The server is not published on npm, so build it from source:
+You need [Node.js](https://nodejs.org) 18 or later and an internet connection. There is nothing to install by hand: your MCP client runs the [`rapidkl-pulse-mcp`](https://www.npmjs.com/package/rapidkl-pulse-mcp) npm package with `npx`.
 
-```bash
-git clone https://github.com/avimuh/MyRapidPulse_MCP.git
-cd MyRapidPulse_MCP
-npm install
-npm run build
-```
-
-This creates `dist/index.js`, the file your MCP client starts.
+To run from source instead, see [docs/development.md](docs/development.md).
 
 ## Quick Start
 
@@ -49,22 +42,20 @@ Connect the server to your client, then ask it a question such as "When is the n
 
 ### Claude Code
 
-Run this from the repository folder:
-
 ```bash
-claude mcp add --scope user rapidkl -- node "$PWD/dist/index.js"
+claude mcp add --scope user rapidkl -- npx -y rapidkl-pulse-mcp
 ```
 
 ### Claude Desktop
 
-Add this to `claude_desktop_config.json`, using the absolute path to your copy:
+Add this to `claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
     "rapidkl": {
-      "command": "node",
-      "args": ["/absolute/path/to/MyRapidPulse_MCP/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "rapidkl-pulse-mcp"]
     }
   }
 }
@@ -86,8 +77,8 @@ Run `MCP: Open User Configuration` from the Command Palette, or create `.vscode/
 {
   "servers": {
     "rapidkl": {
-      "command": "node",
-      "args": ["/absolute/path/to/MyRapidPulse_MCP/dist/index.js"]
+      "command": "npx",
+      "args": ["-y", "rapidkl-pulse-mcp"]
     }
   }
 }
@@ -95,7 +86,7 @@ Run `MCP: Open User Configuration` from the Command Palette, or create `.vscode/
 
 ### Other clients
 
-Any MCP client that supports stdio servers can run it. Set the command to `node` and the only argument to the absolute path of `dist/index.js`.
+Any MCP client that supports stdio servers can run it. Set the command to `npx` and the arguments to `-y` and `rapidkl-pulse-mcp`.
 
 ## Tools
 
@@ -148,7 +139,7 @@ See the [tool reference](docs/tools.md) for an example of every tool.
 
 ## Contributing
 
-Issues and pull requests are welcome at <https://github.com/avimuh/MyRapidPulse_MCP>. Run `npm run build` and `npm test` before you open a pull request. See [docs/development.md](docs/development.md) to get started.
+Issues and pull requests are welcome at <https://github.com/avimuh/rapidkl-pulse-mcp>. Run `npm run build` and `npm test` before you open a pull request. See [docs/development.md](docs/development.md) to get started.
 
 ## License
 

@@ -34,25 +34,21 @@ No bus routes or announcements outside Rapid KL are included. Rail covers LRT, M
 
 Check these in order:
 
-1. `dist/index.js` exists. If not, run `npm install` and `npm run build`.
-2. The path in your client's configuration is absolute and correct.
-3. `node --version` prints 18 or later. If your client cannot find `node`, use its full path as the command.
+1. `node --version` prints 18 or later.
+2. If your client cannot find `npx`, use its full path as the command.
+3. If you run from source, `dist/index.js` exists and the path in your client's configuration is absolute.
 
-Then run `node dist/index.js` from the repository folder. If it starts and waits without printing anything, it is working. Press `Ctrl+C` to stop it.
+Then run `npx -y rapidkl-pulse-mcp` in a terminal. If it starts and waits without printing anything, it is working. Press `Ctrl+C` to stop it.
 
 ### How do I update it?
 
-```bash
-git pull
-npm install
-npm run build
-```
+`npx` can reuse a cached copy. To get the latest release, use `rapidkl-pulse-mcp@latest` in your client's configuration and restart the client.
 
-Then restart your MCP client.
+If you run from source, run `git pull`, `npm install` and `npm run build`, then restart the client.
 
 ### Why do I get `Pulse API returned HTTP …` or a timeout?
 
-Pulse is down, unreachable from your network, or has changed. Try again later. If it keeps failing while the Pulse app works, please [open an issue](https://github.com/avimuh/MyRapidPulse_MCP/issues) with the full message.
+Pulse is down, unreachable from your network, or has changed. Try again later. If it keeps failing while the Pulse app works, please [open an issue](https://github.com/avimuh/rapidkl-pulse-mcp/issues) with the full message.
 
 ## Buses
 

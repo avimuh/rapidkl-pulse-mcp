@@ -7,6 +7,7 @@
 - [Commands](#commands)
 - [Trying tools without a client](#trying-tools-without-a-client)
 - [Adding a tool](#adding-a-tool)
+- [Releasing](#releasing)
 - [Pulse API](#pulse-api)
 
 </details>
@@ -31,7 +32,7 @@ npm test         # run the offline tests
 npm start        # start the built server on stdio
 ```
 
-MCP clients run `dist/index.js`. After a change, rebuild and restart the client's server.
+To use your own build in a client, set the command to `node` and the argument to the absolute path of `dist/index.js`. After a change, rebuild and restart the client's server.
 
 ## Trying tools without a client
 
@@ -71,6 +72,16 @@ Two rules keep tools consistent:
 
 - To report a failure, throw an `Error` with a message that says how to fix the call. The SDK turns it into a result with `isError: true`.
 - Never write to stdout. It carries the MCP messages, so a stray `console.log` breaks the connection. Use `console.error` when debugging.
+
+## Releasing
+
+The package is published to npm as `rapidkl-pulse-mcp`, and listed in the [MCP Registry](https://modelcontextprotocol.io/registry/quickstart) as `io.github.avimuh/rapidkl-pulse-mcp`.
+
+1. Set the same new version in `package.json`, both `version` fields of `server.json`, and `src/index.ts`. Run `npm install` to update the lockfile.
+2. Run `npm publish`. It builds and tests first.
+3. Run `mcp-publisher login github`, then `mcp-publisher publish`.
+
+The registry checks that `mcpName` in the published `package.json` matches `name` in `server.json`, so publish to npm first.
 
 ## Pulse API
 

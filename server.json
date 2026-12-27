@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.avimuh/rapidkl-pulse-mcp",
+  "description": "Unofficial Rapid KL transit data: live buses, arrivals, fares, journeys and service alerts.",
+  "repository": {
+    "url": "https://github.com/avimuh/rapidkl-pulse-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "rapidkl-pulse-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

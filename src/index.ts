@@ -4,7 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import * as pulse from "./pulse.js";
 
-const server = new McpServer({ name: "rapidkl-mcp", version: "0.1.0" });
+const server = new McpServer({ name: "rapidkl-pulse-mcp", version: "0.1.0" });
 const annotations = { readOnlyHint: true };
 const reply = async (text: Promise<string>) => ({ content: [{ type: "text" as const, text: await text }] });
 
