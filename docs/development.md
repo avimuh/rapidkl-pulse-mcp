@@ -93,6 +93,7 @@ These endpoints are undocumented. The behaviour below was observed in December 2
 - **Route IDs differ from route numbers.** `T789` is `T7890` internally, so the bus tools look the route up first.
 - **A wrong ID is not an error.** The `POST` endpoints answer HTTP 200 with an empty body, which `api()` returns as `null`.
 - **Live buses need both directions.** A route with stops in one direction can still report buses in the other. The same bus can appear in both, so `track_bus` keeps its newest position.
+- **A bus at the stop is not in `incomingBus`.** `bus_arrival_est` also reads `realtime/bus` for buses whose `busstopId` is the queried stop and lists them as `at stop`.
 - **There is no fare endpoint.** `get_fare` plans a rail trip for noon tomorrow and reads the fare from it. It matches stations by name because an interchange has a different ID on each line.
 - **The planners differ.** `journey-planner3` ignores the rail and bus switches, so `mix` uses it and the other modes use `journey-planner`.
 - **Dates fail silently.** The planner accepts badly formatted dates and plans for a different time, so `departure()` checks them first.

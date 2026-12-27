@@ -30,7 +30,15 @@ export interface Itinerary {
   estimated_arrival_time: string;
   alt_fare_price?: Fare | null;
 }
-export interface Bus { busNo: string; latitude: number; longitude: number; speed: number; dtGps: string }
+export interface Bus {
+  busNo: string;
+  latitude: number;
+  longitude: number;
+  speed: number;
+  dtGps: string;
+  dtReceived?: string;
+  busstopId?: string | null;
+}
 export interface Announcement {
   id: number;
   title: string;
@@ -47,7 +55,7 @@ interface Place {
 }
 interface Route { route_id: string; route_short_name: string; route_long_name: string }
 interface Direction { id: string; headsign: string; stops: Stop[] }
-interface IncomingBus { busNo: string; waitingTime: number; eta: string; betweenStopCount: number }
+export interface IncomingBus { busNo: string; waitingTime: number; eta: string; betweenStopCount: number }
 
 async function api<T>(path: string, opts: { query?: Record<string, string>; body?: unknown } = {}): Promise<T | null> {
   const url = new URL(path, BASE);
@@ -284,6 +292,24 @@ export async function getJourneyPlanner(args: {
 
 // --- Buses ---
 
+const etaText = (b: IncomingBus) => `${b.waitingTime} min (${b.eta}), ${plural(b.betweenStopCount, "stop")} away`;
+
+/** Pulse leaves a bus sitting at the stop out of `incomingBus`, so those come in separately and are listed first. */
+export function busArrivalLines(incoming: IncomingBus[], atStop: Bus[]): string[] {
+  const listed = new Set(incoming.map((b) => b.busNo));
+  return [
+    ...atStop.filter((b) => !listed.has(b.busNo)).map((b) => `- ${b.busNo}: at stop`),
+    ...[...incoming].sort((a, b) => a.waitingTime - b.waitingTime).map((b) => `- ${b.busNo}: ${etaText(b)}`),
+  ];
+}
+
+/** Suffix saying when `bus` reaches `stop`, or empty when Pulse says nothing about it. */
+export function busTargetLine(bus: Bus, stop: { stop_id: string; stop_name: string }, incoming: IncomingBus[]): string {
+  const eta = incoming.find((b) => b.busNo === bus.busNo);
+  if (eta) return `, to ${stop.stop_name}: ${etaText(eta)}`;
+  return bus.busstopId === stop.stop_id ? `, at ${stop.stop_name}` : "";
+}
+
 async function findBusRoute(route: string): Promise<Route> {
   const res = await api<{ data: { BUS: Route[] } }>("/cr/nearme/v3/gtfs/routes", { query: { agency: "rapidkl" } });
   const buses = res?.data.BUS ?? [];
@@ -398,6 +424,21 @@ export async function trackBus(location: string, routeName: string): Promise<str
   );
   if (!latest.size) return `No live buses on route ${route.route_short_name} right now.`;
 
+  // ETA to the user's nearest stop, for each direction that has live buses and a stop list.
+  const targets = new Map(
+    await Promise.all(
+      [...new Set([...latest.values()].map((e) => e.directionId))].flatMap((directionId) => {
+        const target = at.stops.find((s) => s.direction.id === directionId);
+        if (!target) return [];
+        return [
+          api<{ data?: { incomingBus?: IncomingBus[] } }>("/rt/eta/v4/getStopBuses", {
+            body: { agency: "rapidkl", directionId, routeId: route.route_id, stopId: target.stop.stop_id, showLoading: false },
+          }).then((res) => [directionId, { stop: target.stop, incoming: res?.data?.incomingBus ?? [] }] as const),
+        ];
+      }),
+    ),
+  );
+
   const routeStops = directions.flatMap((d) => d.stops);
   const buses = [...latest.values()]
     .map(({ bus, directionId }) => {
@@ -407,7 +448,11 @@ export async function trackBus(location: string, routeName: string): Promise<str
     .sort((a, b) => a.away - b.away)
     .map(({ bus, directionId, p, away }) => {
       const label = directions.find((d) => d.id === directionId)?.headsign ?? `direction ${directionId}`;
-      return `- ${bus.busNo}, ${label}, ${distance(away)} away, near ${nearest(routeStops, p).stop_name}, at ${coords(p)}, ${bus.speed} km/h, GPS ${bus.dtGps}`;
+      const stopName = routeStops.find((s) => s.stop_id === bus.busstopId)?.stop_name ?? nearest(routeStops, p).stop_name;
+      const target = targets.get(directionId);
+      const received = bus.dtReceived ? `, received ${bus.dtReceived}` : "";
+      const targetLine = target ? busTargetLine(bus, target.stop, target.incoming) : "";
+      return `- ${bus.busNo}, ${label}, ${distance(away)} away, near ${stopName}, at ${coords(p)}, ${bus.speed} km/h, GPS ${bus.dtGps}${received}${targetLine}`;
     });
   return [
     ...header,
@@ -423,25 +468,26 @@ export async function busArrivalEst(location: string, routeName: string): Promis
   const now = timeKey(myt().slice(11));
   const blocks = await Promise.all(
     at.stops.map(async ({ direction, stop, metres: away }) => {
-      const res = await api<{ data?: { incomingBus?: IncomingBus[]; busDepartureTimeSchedule?: string[] } }>(
-        "/rt/eta/v4/getStopBuses",
-        {
+      const [res, live] = await Promise.all([
+        api<{ data?: { incomingBus?: IncomingBus[]; busDepartureTimeSchedule?: string[] } }>("/rt/eta/v4/getStopBuses", {
           body: { agency: "rapidkl", directionId: direction.id, routeId: route.route_id, stopId: stop.stop_id, showLoading: false },
-        },
-      );
+        }),
+        api<{ busAvl?: Bus[] }>("/rt/arrivaltime/v3/realtime/bus", {
+          body: { agency: "rapidkl", directionId: direction.id, routeId: route.route_id, showLoading: false },
+        }),
+      ]);
       const towards = direction.headsign.startsWith("direction ") ? `Direction ${direction.id}` : `Towards ${direction.headsign}`;
       const title = `${towards}, stop ${stop.stop_name} (${stop.stop_id}), ${distance(away)} away`;
       if (!res?.data) return `${title}\n- No live data for this stop`;
-      const incoming = (res.data.incomingBus ?? [])
-        .sort((a, b) => a.waitingTime - b.waitingTime)
-        .map((b) => `- ${b.busNo}: ${b.waitingTime} min (${b.eta}), ${plural(b.betweenStopCount, "stop")} away`);
+      const atStop = (live?.busAvl ?? []).filter((b) => b.busstopId === stop.stop_id);
+      const lines = busArrivalLines(res.data.incomingBus ?? [], atStop);
       const next = (res.data.busDepartureTimeSchedule ?? [])
         .filter((t) => timeKey(t) >= now)
         .slice(0, 4)
         .map((t) => t.slice(0, 5));
       return [
         title,
-        ...(incoming.length ? incoming : ["- No bus approaching right now"]),
+        ...(lines.length ? lines : ["- No bus approaching right now"]),
         next.length ? `Next departures from the first stop: ${next.join(", ")}` : "No more departures scheduled today",
       ].join("\n");
     }),

@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   type Announcement,
+  type Bus,
+  busArrivalLines,
+  busTargetLine,
   departure,
   htmlToText,
   isConsistent,
@@ -74,6 +77,35 @@ test("mergeAnnouncements keeps Rapid KL posts once each, newest first", () => {
     [old, post(3, "2026-12-27 09:00:00", "rapidkl")],
   ]);
   assert.deepEqual(merged.map((a) => a.id), [3, 1]);
+});
+
+const bus = (busNo: string, busstopId: string | null = "S1"): Bus => ({
+  busNo,
+  latitude: 3,
+  longitude: 101,
+  speed: 0,
+  dtGps: "2026-12-27 23:11:10",
+  busstopId,
+});
+
+test("busArrivalLines lists at-stop buses first, once each, then incoming soonest first", () => {
+  const incoming = [
+    { busNo: "B", waitingTime: 15, eta: "23:28", betweenStopCount: 8 },
+    { busNo: "A", waitingTime: 2, eta: "23:16", betweenStopCount: 0 },
+  ];
+  assert.deepEqual(busArrivalLines(incoming, [bus("A"), bus("C")]), [
+    "- C: at stop",
+    "- A: 2 min (23:16), 0 stops away",
+    "- B: 15 min (23:28), 8 stops away",
+  ]);
+});
+
+test("busTargetLine prefers the ETA, then at-stop, then nothing", () => {
+  const stop = { stop_id: "S1", stop_name: "STOP" };
+  const incoming = [{ busNo: "A", waitingTime: 1, eta: "23:15", betweenStopCount: 1 }];
+  assert.equal(busTargetLine(bus("A"), stop, incoming), ", to STOP: 1 min (23:15), 1 stop away");
+  assert.equal(busTargetLine(bus("C"), stop, incoming), ", at STOP");
+  assert.equal(busTargetLine(bus("C", null), stop, incoming), "");
 });
 
 test("htmlToText renders lists and decodes entities once", () => {

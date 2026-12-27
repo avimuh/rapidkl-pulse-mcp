@@ -63,15 +63,11 @@ Shows where the buses on a route are now, sorted by straight-line distance from 
 ```text
 Route T789: Stesen LRT Universiti ~ Universiti Malaya via Pantai Hillpark
 Location: KL1399 THE VERTICAL (3.110191, 101.666002)
-3 live buses, nearest first (straight-line distance):
-- WB8354K, direction 0, 627 m away, near KL1440 LRT UNIVERSITI (TIMUR), at 3.114398, 101.662248, 0 km/h, GPS 2026-12-27 23:01:10
-- WA3697N, direction 0, 627 m away, near KL1440 LRT UNIVERSITI (TIMUR), at 3.114322, 101.662160, 0 km/h, GPS 2026-12-27 23:02:44
-- WA9453M, direction 0, 1.0 km away, near KL1102 MASJID AR-RAHMAN UM, at 3.118775, 101.662960, 17 km/h, GPS 2026-12-27 23:02:46
+1 live bus, nearest first (straight-line distance):
+- WB8354K, direction 0, 627 m away, near KL1440 LRT UNIVERSITI (TIMUR), at 3.114398, 101.662248, 0 km/h, GPS 2026-12-27 23:11:10, received 2026-12-27 23:13:04, to KL1399 THE VERTICAL: 15 min (23:28), 8 stops away
 ```
 
-Each line gives the plate number, direction, distance from you, nearest stop on the route, coordinates, speed and time of the last GPS fix. The direction is the destination name when Pulse has one, otherwise `direction 0` or `direction 1`.
-
-With no buses running, the result is `No live buses on route T789 right now.`
+Each line gives the plate number, direction, distance from you, nearest stop on the route, coordinates, speed, GPS time of the last fix, and the time Pulse received it. The direction is the destination name when Pulse has one, otherwise `direction 0` or `direction 1`. The nearest stop is the one Pulse reports for the bus when it has one, otherwise the route stop closest in a straight line. When Pulse has an arrival estimate for that bus at the stop nearest to your location, the line ends with it; if Pulse reports the bus at your stop and gives no estimate, it ends with `at <stop>`. With no buses running, the result is `No live buses on route T789 right now.`
 
 ### `bus_arrival_est`
 
@@ -92,7 +88,7 @@ Towards BANDAR BARU SELAYANG, stop KL1821 PASAR SENI (PLATFORM A1 - A2) (1004342
 No more departures scheduled today
 ```
 
-Buses are listed soonest first, with the wait, the expected time and the number of stops left. `Next departures from the first stop` shows up to four scheduled departures. Those are times at the start of the route, not at your stop.
+Buses are listed soonest first, with the wait, the expected time and the number of stops left. `Next departures from the first stop` shows up to four scheduled departures. Those are times at the start of the route, not at your stop. A bus sitting at the stop is listed first as `- <busNo>: at stop`; Pulse leaves it out of its incoming list.
 
 ## Rail and journeys
 

@@ -101,8 +101,8 @@ Any MCP client that supports stdio servers can run it. Set the command to `node`
 
 | Tool | What it does | Parameters |
 | --- | --- | --- |
-| [`track_bus`](docs/tools.md#track_bus) | Live positions of the buses on a route, nearest first | `location`, `route` |
-| [`bus_arrival_est`](docs/tools.md#bus_arrival_est) | Arrival estimates at the route's stop nearest to you | `location`, `route` |
+| [`track_bus`](docs/tools.md#track_bus) | Live positions of the buses on a route, nearest first, with ETA to your nearest stop | `location`, `route` |
+| [`bus_arrival_est`](docs/tools.md#bus_arrival_est) | Arrival estimates at the route's stop nearest to you, including buses at the stop | `location`, `route` |
 | [`get_fare`](docs/tools.md#get_fare) | Rail fare between two stations | `frm`, `to` |
 | [`get_journey_planner`](docs/tools.md#get_journey_planner) | Journey options between two coordinates | `from_long`, `from_lat`, `to_long`, `to_lat`, `mode`, `journey_type`, `departure_datetime` |
 | [`get_stations`](docs/tools.md#get_stations) | Search for stations, bus stops and places by name | `input` |

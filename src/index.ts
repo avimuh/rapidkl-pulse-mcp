@@ -69,7 +69,7 @@ const busInput = {
 server.registerTool(
   "track_bus",
   {
-    description: "Live positions of the buses on a Rapid KL route, nearest to the location first. One snapshot per call.",
+    description: "Live positions of the buses on a Rapid KL route, nearest to the location first, with ETA to the nearest stop. One snapshot per call.",
     inputSchema: busInput,
     annotations,
   },
@@ -79,7 +79,7 @@ server.registerTool(
 server.registerTool(
   "bus_arrival_est",
   {
-    description: "Estimated arrival of Rapid KL buses at the route's stop nearest to the location, per direction.",
+    description: "Estimated arrival of Rapid KL buses at the route's stop nearest to the location, per direction, including buses at the stop.",
     inputSchema: busInput,
     annotations,
   },
