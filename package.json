@@ -1,0 +1,33 @@
+{
+  "name": "MyRapidPulse_MCP",
+  "version": "0.1.0",
+  "description": "A Model Context Protocol Server for malaysia's RapidKL Pulse tracking app",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avimuh/MyRapidPulse_MCP.git"
+  },
+  "keywords": [],
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/avimuh/MyRapidPulse_MCP/issues"
+  },
+  "homepage": "https://github.com/avimuh/MyRapidPulse_MCP#readme",
+  "bin": {
+    "rapidkl-mcp": "dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
